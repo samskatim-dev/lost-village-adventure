@@ -1,10 +1,8 @@
 name: deploy-page
 on:
   workflow_dispatch:
-    inputs:
-      film_url:
-        description: 'URL of the film mp4 to publish with the page'
-        required: true
+  push:
+    branches: [main]
 permissions:
   contents: read
   pages: write
@@ -16,12 +14,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - name: Assemble dist
         run: |
           mkdir -p dist
-          base64 -d page.gz.b64 | gunzip > dist/index.html
-          curl -L --fail --retry 3 "${{ github.event.inputs.film_url }}" -o dist/film.mp4
+          curl -sSL --fail --retry 3 "https://github.com/samskatim-dev/lost-village-adventure/releases/download/v1/index.html" -o dist/index.html
+          curl -sSL --fail --retry 3 "https://github.com/samskatim-dev/lost-village-adventure/releases/download/v1/lost-village-adventure-2026-12-24-light.mp4" -o dist/film.mp4
           ls -la dist
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3

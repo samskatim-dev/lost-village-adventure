@@ -1,0 +1,38 @@
+name: deploy-page
+on:
+  workflow_dispatch:
+    inputs:
+      film_url:
+        description: 'URL of the film mp4 to publish with the page'
+        required: true
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble dist
+        run: |
+          mkdir -p dist
+          base64 -d page.gz.b64 | gunzip > dist/index.html
+          curl -L --fail --retry 3 "${{ github.event.inputs.film_url }}" -o dist/film.mp4
+          ls -la dist
+      - uses: actions/configure-pages@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
